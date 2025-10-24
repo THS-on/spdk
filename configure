@@ -401,6 +401,7 @@ for i in "$@"; do
 				dpdk_libdir=$(pkg-config --variable=libdir libdpdk)
 				dpdk_libdir=$(readlink -f $dpdk_libdir)
 				dpdk_incdir=$(pkg-config --variable=includedir libdpdk)
+
 				echo "Using DPDK lib dir $dpdk_libdir"
 				CONFIG[DPDK_LIB_DIR]=$dpdk_libdir
 				CONFIG[DPDK_INC_DIR]=$dpdk_incdir
@@ -952,6 +953,9 @@ function dpdk_version() {
 		dpdk_ver=$(< "$rootdir/dpdk/VERSION")
 	elif [[ -f "${CONFIG[DPDK_DIR]}"/../VERSION ]]; then
 		dpdk_ver=$(< "${CONFIG[DPDK_DIR]}"/../VERSION)
+	elif [[ "${CONFIG[DPDK_LIB_DIR]}" != "" && -e "${CONFIG[DPDK_LIB_DIR]}"/pkgconfig ]]; then
+		# Try pkg-config to figure out the module version
+		dpdk_ver=$(PKG_CONFIG_PATH="${CONFIG[DPDK_LIB_DIR]}"/pkgconfig pkg-config --modversion libdpdk)
 	fi
 	echo $dpdk_ver
 }
